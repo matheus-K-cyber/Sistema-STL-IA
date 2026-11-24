@@ -262,3 +262,109 @@ A quantidade informada em "pegar" deve ser um número inteiro maior que zero. Ze
 - Categoria, raridade e subtipo (arma/armadura) **devem** ser escolhidos por **menu numérico** na interface ([IA-13]). 
 - Se a categoria informada não existir entre as 6 categorias válidas, o sistema emite aviso, **cancela a ação de pegar/adicionar** e pede para escolher uma categoria válida. O item não entra no inventário nem em nenhuma aba até que uma categoria válida seja fornecida.
 - Apenas **comidas e poções** são consumíveis. Armas e peças de armadura **não stackam** independente da raridade. Itens equipados ficam nos **4 slots exclusivos** da aba geral e **não** são contabilizados nas abas categorizadas, mas **sempre** contam na aba geral e no peso.
+
+### [IA-22] Nomes permitidos (adição de IA)
+
+- A regra vale para o nome do personagem e para o nome do item, tanto na criação quanto no carregamento de um save.
+- São permitidos apenas letras de `A` a `Z`, letras de `a` a `z`, letras acentuadas do português (`á`, `à`, `â`, `ã`, `é`, `ê`, `í`, `ó`, `ô`, `õ`, `ú` e suas maiúsculas, além de `ç` e `Ç`) e espaços.
+- Não são permitidos números, pontuação, símbolos, `;`, tabulação, quebra de linha ou qualquer outro caractere.
+- O nome não pode ser vazio nem conter apenas espaços; precisa ter pelo menos uma letra.
+- O nome do personagem tem no máximo 10 caracteres, contando espaços.
+- O nome do item tem no máximo 99 caracteres, sem contar espaços.
+- Cada letra acentuada conta como um caractere; a contagem não é feita em bytes.
+- O sistema não remove espaços automaticamente; o nome é guardado como foi digitado. Espaços no início ou no fim não tornam o nome inválido, desde que exista pelo menos uma letra.
+- Como `;` é proibido, o arquivo de save não precisa de escape para nomes.
+- A mesma validação deve ser usada pela interface e pelo carregamento do save; um save com nome inválido é recusado.
+
+### [IA-23] Salvamento, carregamento e fluxo (adição de IA)
+
+- O sistema usa um único arquivo `saves.txt`, no diretório de execução. Ele é criado pelo próprio sistema na primeira gravação; a IA não deve criar, editar ou versionar esse arquivo manualmente.
+- Somente a classe `Arquivo` abre `saves.txt`; nenhuma outra classe usa `<fstream>`.
+- O salvamento acontece antes de "Dormir" e antes de "Morrer". "Encerrar" não cria outro save.
+- Cada salvamento acrescenta um bloco completo, com um `id` novo igual ao maior `id` válido + 1. Para isso, considerar os cabeçalhos `SAVE` com `id` numérico positivo, mesmo que o restante do bloco esteja corrompido; se não houver, usar 1. O `id` identifica o save; nomes de personagens podem repetir.
+- Se o salvamento falhar, o programa mostra o erro e não apaga os dados atuais; o jogador continua no menu.
+- Ao abrir o programa, antes de pedir os dados de um novo personagem, o sistema lista os saves existentes (`id` e nome). Se não houver nenhum, segue direto para a criação. Se houver, o jogador escolhe criar um novo personagem ou carregar um save. Se a listagem falhar, mostra o erro e segue para a criação; o programa não encerra.
+- Carregar um save lê e valida o bloco inteiro antes de alterar qualquer dado. Se o save for inválido, mostra o erro, mantém o estado atual e volta ao menu; o programa não encerra.
+- Depois de "Dormir": o sistema salva e pergunta se o jogador quer finalizar o programa ou carregar um save. Se finalizar, limpa os dados e fecha; se carregar, valida o save e substitui o estado atual. O save recém-criado pode ser carregado. Esta regra substitui a descrição anterior de "Dormir" e ajusta [IA-19]: a limpeza total só acontece quando o jogador escolhe finalizar.
+- Depois de "Morrer": o sistema salva o estado antes de apagar (esse save é um ponto de restauração anterior à morte), apaga os dados e pergunta se o jogador quer criar outro personagem, carregar um save ou encerrar. Carregar esse save restaura o personagem no estado em que estava antes da morte. A opção "Carregar" é acrescentada ao fluxo de morte descrito antes.
+- Carregar restaura o personagem, o dinheiro, o peso máximo, o último limiar, todos os stacks da aba geral na mesma ordem, as capacidades das 6 abas, os sobressalentes e os equipamentos nos 4 slots.
+- Abas categorizadas não são salvas como listas; elas são reconstruídas pela categoria e ordenadas com `std::sort`. Itens equipados continuam na geral e não entram na aba categorizada.
+- Ao carregar, o bloco é validado antes de o estado atual ser substituído; se o carregamento falhar, nada do estado atual muda.
+- O arquivo de save não é criado por IA nem incluído no repositório; os testes de salvamento/carregamento começam sem `saves.txt` e deixam o sistema criá-lo.
+
+### [IA-24] Conteúdo e formato do save (adição de IA)
+
+O arquivo `saves.txt` contém um ou mais blocos. Cada bloco tem este formato, com campos separados por `;`:
+
+```text
+SAVE;<id>;<nome>
+VERSAO;1
+PERSONAGEM;<nome>;<pesoMaximo>;<dinheiro>;<ultimoLimiar>
+INVENTARIO;<N>;<sobressalentes>
+ABA;<categoria>;<capacidade>
+ABA;<categoria>;<capacidade>
+ABA;<categoria>;<capacidade>
+ABA;<categoria>;<capacidade>
+ABA;<categoria>;<capacidade>
+ABA;<categoria>;<capacidade>
+STACK;<idStack>;<nome>;<categoria>;<raridade>;<efeito>;<subtipo>;<quantidade>;<peso1>;...;<pesoN>
+EQUIPADO;<slot>;<idStack>
+FIM
+```
+
+- As linhas aparecem na ordem mostrada. `SAVE`, `VERSAO`, `PERSONAGEM`, `INVENTARIO`, as 6 linhas `ABA` e `FIM` são obrigatórios; pode haver zero ou mais linhas `STACK` e zero ou mais linhas `EQUIPADO`.
+- Cada linha termina com quebra de linha; o arquivo pode terminar com uma quebra extra.
+- Cada linha deve ter exatamente os campos do formato; tipo de linha desconhecido, campo a mais ou a menos torna o bloco inválido. Linhas vazias são a única exceção.
+- Todos os pesos são inteiros em centésimos de kg, inclusive `pesoMaximo` e cada `pesoN`. Exemplo: `1,25 kg` vira `125`.
+- `id` é inteiro positivo, único no arquivo, atribuído pelo sistema.
+- `nome` em `SAVE` é o nome do personagem e deve ser igual ao nome em `PERSONAGEM`; nomes seguem [IA-22] e não contêm `;`.
+- `VERSAO;1` é a versão atual. Outra versão é recusada.
+- `pesoMaximo` fica entre `1` e `100000` centésimos (`0,01` a `1000,00 kg`); cada `pesoN` também fica entre `1` e `100000`.
+- `dinheiro` fica entre `0` e `9999`; `N` fica entre `10` e `999`; `sobressalentes` fica entre `0` e `N % 6`.
+- `ultimoLimiar` é `0`, `25`, `50`, `75` ou `100`. Após restaurar, o sistema recalcula o limiar pela soma dos pesos; o valor salvo deve ser igual a esse limiar, senão o save é recusado.
+- Devem existir exatamente 6 linhas `ABA`, uma para cada categoria, em ordem crescente de código. Cada capacidade é pelo menos `N / 6`; a soma das 6 capacidades mais `sobressalentes` deve ser igual a `N`.
+- Para cada categoria, a quantidade de stacks não equipados daquela categoria não pode ultrapassar a capacidade da aba correspondente. Stacks equipados não ocupam aba e não contam nessa capacidade.
+- Cada stack não equipado ocupa um slot comum; o total de stacks não equipados não pode ultrapassar `N`.
+- A soma dos pesos de todas as unidades, incluindo equipados, não pode ultrapassar `pesoMaximo`.
+- As linhas `STACK` ficam na mesma ordem da aba geral: a primeira é o stack mais recente. Cada `idStack` é único e positivo.
+- Em cada `STACK`, o `nome` do item segue [IA-22]. `quantidade` é maior que zero, o item respeita o limite de stack (30 Simples, 20 Raro, 1 Lendário; arma ou armadura sempre 1) e existem exatamente `quantidade` pesos depois do campo `quantidade`, na ordem antiga → recente das unidades. As unidades do stack têm a mesma identidade de [IA-5] e podem ter pesos diferentes.
+- Aplicar as mesmas combinações de item da interface: Comidas e Poções têm efeito de vida/mana e subtipo Nenhum; Armas têm subtipo de arma; Únicos podem ter subtipo Nenhum ou uma peça de armadura; as demais categorias têm efeito Nenhum e subtipo Nenhum.
+- Arma ou armadura tem `quantidade` 1 e precisa ser compatível com o equipamento; usar as mesmas funções `isArma`, `isArmadura` e `slotEquipamento` do sistema.
+- As linhas `EQUIPADO` vêm depois dos stacks, uma por slot ocupado, sem repetir slot nem `idStack`. O `idStack` precisa existir, ser equipável e o slot precisa combinar com o item. No máximo 4 linhas.
+- O stack de um item equipado aparece uma única vez em `STACK`, fica na aba geral e não é colocado na aba categorizada. As abas não são salvas; são reconstruídas por categoria e `std::sort`.
+- `FIM` fecha o bloco. Linhas vazias são ignoradas; um bloco sem `FIM` é inválido. Um novo `SAVE` antes do `FIM` invalida o bloco anterior; o leitor deve descartá-lo e continuar no novo `SAVE`, sem encerrar o programa. Campos de texto devem ser lidos com `std::getline` usando `;` como delimitador, para preservar espaços nos nomes.
+- Não salvar ponteiros, `pesoTotal`, contagem de slots ocupados, ordem das abas nem outros dados derivados. Esses valores são recalculados e conferidos no carregamento.
+- Códigos:
+  - Categoria: 0 Minérios, 1 Comidas, 2 Poções, 3 Armas, 4 Únicos, 5 Recursos Naturais.
+  - Raridade: 0 Simples, 1 Raro, 2 Lendário.
+  - Efeito: 0 Nenhum, 1 Vida, 2 Mana, 3 Vida e Mana.
+  - Subtipo: 0 Nenhum, 1 Espada, 2 Lança, 3 Arma Pesada, 4 Arco/Besta, 5 Capacete, 6 Peitoral, 7 Calça.
+  - Slot: 0 Arma, 1 Capacete, 2 Peitoral, 3 Calça.
+- O carregamento valida o bloco inteiro antes de limpar o estado. Se qualquer campo, contagem, soma, id ou referência estiver inválido, o save é recusado e o programa continua sem alterar o personagem atual.
+
+## ADIÇÃO ESPECIAL PARA SALVAMENTO E TRATAMENTO DE ERROS
+
+- Adição de uma nova opção para o jogador na interface:
+- Sempre que o usuario dormir ou morrer, ao inves de apenas apagar os dados, primeiro o programa deve salvar tudo em um arquivo de texto, salvar de forma ordenada e mantendo dados chave(e objetos que referenciem outros devem ter o nome ou o código referente a este objeto referenciado).
+- Após o usuario selecionar "dormir", ao inves de apenas fechar o programa, ele deve indagar o usuario da mesma forma com que "morrer" indaga: se deseja finalizar o programa ou se deseja carregar algum arquivo salvo, e isso também se aplica a quando o programa é realmente encerrado, mas quando um novo é aberto, antes de pedir os dados do personagem, haja alternativas de 'saves' com dados existentes(nome, dados, itens etc...). Essa é a opção "Carregar", onde, se selecionada, tudo que foi salvo no arquivo exibido deve antes passar por uma analise para garantir que é compativel com todas as travas presentes neste programa, e se não há nada que possa gerar erro no processo de carregamento. Após isso, o programa deve carregar tudo que houver dentro desse 'save'(assim como em qualquer jogo) de forma ordenada, garantindo que tudo fique onde deve ficar e no estado em que foi salvo. Em caso de nunca nem ter um arquivo salvo, o dormir executa de forma normal, mas em caso de 'saves', para ambos os cenarios deve haver a opção de carregar esse save e fazer interações com ele de forma normal.
+- É necessario que o salvamento seja detalhado em relação a detalhes importantes para que, na possibilidade de ser carregado, o programa consiga, com as informações nele, fazer a distribuição correta dos itens, dados e o estado de determinados itens e que permaneçam em seu estado original(quando foram salvos), e faça um registro por linha, com os campos separados por ';'. Nenhuma outra classe deve abrir este arquivo que será feito para os salvamentos.
+- Isso deve ficar em uma classe a parte, assim como cada uma tem sua 'meta', nenhum deles deve mexer diretamente com arquivos, isso deve ficar a cargo de outra classe.
+- O tratamento de erros: o programa não pode ser encerrado devido a erros, mas também não deve ficar sem reação(como digitar letras onde deveriam haver números), por isso é necessário o uso dos: throw, try e catch, eles lidam com as "exceções de erros", o catch em especial deve ser usado desta forma: "catch (const exception& e)" e pode usar a biblioteca "stdexcept", bem como uso do "stoi".
+- "invalid_argument" para um valor que não serve (valor fora do limite, texto vazio).
+- "runtime_error" para algo que falhou na hora de rodar (arquivo que não abre), e nesses casos o programa precisa lançar o erro, pois o "ifstream" não lançara ele sozinho. E não é preciso criar tipos novos.
+- No minimo dois lugares, onde antes o bool lidava com problemas, substitua por throw(dois é o valor minimo e substituições, então podem ser mais se necessário).
+- Try/Catch ficam na interface(menu).
+
+### [IA-25] Exceções e erros (adição de IA)
+
+- `std::invalid_argument` para valor que não serve: entrada não numérica, nome inválido, campo de save inválido, quantidade `<= 0` onde ela é obrigatória, dinheiro negativo, peso ou capacidade fora do limite.
+- `std::runtime_error` para falha de execução: não abrir, ler ou escrever `saves.txt`, versão diferente de 1, bloco sem `FIM`, `id` repetido, referência `EQUIPADO` inexistente ou estrutura corrompida.
+- Não criar tipos novos de exceção.
+- `throw` fica nas classes do sistema; `try`/`catch` fica somente na `Interface`. O `catch` deve ser `catch (const std::exception& e)` e mostrar `e.what()`.
+- A interface usa `std::stoi` para inteiros e confere se toda a string foi consumida; não usar `atoi`. Se o `stoi` lançar `std::out_of_range`, a interface trata como entrada inválida e mostra a mensagem, sem deixar a exceção escapar.
+- Erro de entrada ou de arquivo não encerra o programa: mostra a mensagem e volta ao menu. EOF é saída normal.
+- Falha ao salvar não apaga os dados atuais. Falha ao carregar não altera o estado atual.
+- No mínimo dois `bool` que indicavam erro viram `throw`:
+  - `Personagem::gastarDinheiro(int)` passa a `void` e lança `invalid_argument` para valor `<= 0` ou saldo insuficiente, sem alterar o saldo.
+  - `Acoes::descartar(...)` lança `invalid_argument` para `quantidade <= 0`. Quantidade maior que o total continua sendo uma falha normal de `ResultadoAcao` (`FALHA_QUANTIDADE_INSUFICIENTE`), não exceção.
+- `ResultadoAcao` e `ResultadoAdicao` continuam sendo usados para regras normais do jogo (item não encontrado, não consumível, sem espaço, etc.).

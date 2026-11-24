@@ -59,3 +59,23 @@ A ultima analise do DESCRICAO.md, com a IA insistindo em erros que haviam sofrid
 
 - Uma coisa que a IA sugeriu e você recusou, e por quê:
 Foi algo mais indireto onde, na primeira parte de PLANO.md ela não usou nenhum list ou map, recusei pois, além de ser um pré-requisito no documento do projeto, eu já tinha uma ideia de onde queria map's e list's dada a forma como planejei o projeto no DESCRICAO.md, pois list seria usado para adiantar organizações por 'cronologia' e a retirada seguindo o mesmo, e como fiz 'camadas' no Inventario(as abas, 'tipagens', categorias, raridades, sub tipos de categoria de armas e armadura e os consumiveis), o map seria perfeito para um gerenciamento mais tranquilo do sistema sem uma necessidade de um código mais complexo, usando ponteiros(de maps) como chave para facilitar as ações do sistema.
+
+# Evolução
+
+# Atualizações do sistema(adição do aluno) 
+- O que pedi à IA: junto do prompt das propostas(no arquivo dessa adição da Unidade 3) pedi para ela analisar a adição que diz com o tópico '## ADIÇÃO ESPECIAL PARA SALVAMENTO E TRATAMENTO DE ERROS' onde detalho mais da ideia dessa evolução do sistema no geral e minhas ideias ao adaptar isso ao meu sistema de inventario.
+- O que ela respondeu: suas propostas foram claras e até apontaram uma abertura em relação a trava de nomeação(tanto nome do personagem como dos itens), porém os maiores problemas eram com relação a clareza das sugestões das ideas tanto para o descrição.md como plano.md, onde a principio tentou encaixar toda mudança em um unico plano.
+
+# Arquivo
+- O que pedi à IA:
+- O que encontrei ao ler o código (ela fez o que eu pedi? algo veio
+diferente?):
+
+# Exceções
+- O que pedi à IA:
+- O que encontrei ao ler o código (onde lança, onde trata, o que o usuário vê):
+
+# Revisão
+- O que a IA apontou, e os dois problemas que corrigi:
+- Um problema que a IA apontou e eu não corrigi, e por quê (ou, se ela só
+acertou, uma coisa que ela errou):
