@@ -28,7 +28,7 @@ public:
     int getUltimoLimiar() const;
 
     int ganharDinheiro(int valor);
-    bool gastarDinheiro(int valor);
+    void gastarDinheiro(int valor);
     AlertaPeso atualizarPeso(int pesoAtual);
 
     ItemStack* getEquipado(SlotEquipamento slot) const;

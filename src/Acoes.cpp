@@ -1,5 +1,6 @@
 #include "Acoes.hpp"
 
+#include <stdexcept>
 #include <vector>
 
 namespace {
@@ -72,6 +73,11 @@ ResultadoAcao Acoes::consumir(Inventario& inventario, Personagem&,
 
 ResultadoAcao Acoes::descartar(Inventario& inventario, Personagem&,
                                const ItemStack* pilha, int quantidade) {
+    if (quantidade <= 0) {
+        throw std::invalid_argument(
+            "A quantidade para descartar deve ser maior que zero.");
+    }
+
     ResultadoAcao resultado;
 
     if (pilha == 0 || !inventario.contem(pilha)) {
@@ -80,10 +86,6 @@ ResultadoAcao Acoes::descartar(Inventario& inventario, Personagem&,
     }
     if (pilha->isEquipado()) {
         resultado.motivo = FALHA_EQUIPADO;
-        return resultado;
-    }
-    if (quantidade <= 0) {
-        resultado.motivo = FALHA_QUANTIDADE_INSUFICIENTE;
         return resultado;
     }
 

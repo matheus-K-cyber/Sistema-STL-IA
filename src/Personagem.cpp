@@ -1,5 +1,8 @@
 #include "Personagem.hpp"
 
+#include <sstream>
+#include <stdexcept>
+
 #include "Calculadora.hpp"
 
 AlertaPeso::AlertaPeso()
@@ -46,14 +49,20 @@ int Personagem::ganharDinheiro(int valor) {
     return excedente;
 }
 
-bool Personagem::gastarDinheiro(int valor) {
+void Personagem::gastarDinheiro(int valor) {
     if (valor <= 0) {
-        return false;
+        throw std::invalid_argument(
+            "Valor invalido para gastar: o valor deve ser maior que zero.");
     }
     int dinheiroFinal = dinheiro;
-    bool sucesso = Calculadora::gastarDinheiro(dinheiro, valor, dinheiroFinal);
+    if (!Calculadora::gastarDinheiro(dinheiro, valor, dinheiroFinal)) {
+        std::ostringstream mensagem;
+        mensagem << "Saldo insuficiente: o personagem possui " << dinheiro
+                 << " moedas e tentou gastar " << valor
+                 << ". A acao foi bloqueada.";
+        throw std::invalid_argument(mensagem.str());
+    }
     dinheiro = dinheiroFinal;
-    return sucesso;
 }
 
 AlertaPeso Personagem::atualizarPeso(int pesoAtual) {

@@ -4,20 +4,12 @@
 #include <iomanip>
 #include <iostream>
 #include <sstream>
+#include <stdexcept>
 
 #include "Acoes.hpp"
 #include "Calculadora.hpp"
 
 namespace {
-
-bool converterInteiro(const std::string& texto, int& valor) {
-    std::stringstream entrada(texto);
-    if (!(entrada >> valor)) {
-        return false;
-    }
-    char resto;
-    return !(entrada >> resto);
-}
 
 bool converterDecimal(const std::string& texto, double& valor) {
     std::string normalizado = texto;
@@ -54,12 +46,9 @@ bool Interface::lerNome(std::string& nome) {
         if (!std::getline(std::cin, nome)) {
             return false;
         }
-        if (nome.empty()) {
-            std::cout << "O nome nao pode ficar vazio.\n";
-            continue;
-        }
-        if (nome.size() > 10) {
-            std::cout << "O nome deve ter no maximo 10 caracteres.\n";
+        if (!nomeValido(nome, 10, true)) {
+            std::cout << "Nome invalido. Use apenas letras (com acentos) e"
+                      << " espacos, com no maximo 10 caracteres.\n";
             continue;
         }
         return true;
@@ -99,9 +88,19 @@ bool Interface::lerInteiro(const std::string& rotulo, int minimo, int maximo, in
         if (!std::getline(std::cin, linha)) {
             return false;
         }
-        int lido;
-        if (!converterInteiro(linha, lido)) {
+        int lido = 0;
+        try {
+            std::string::size_type posicao = 0;
+            lido = std::stoi(linha, &posicao);
+            if (posicao != linha.size()) {
+                std::cout << "Digite um numero inteiro valido.\n";
+                continue;
+            }
+        } catch (const std::invalid_argument&) {
             std::cout << "Digite um numero inteiro valido.\n";
+            continue;
+        } catch (const std::out_of_range&) {
+            std::cout << "Numero invalido: fora do intervalo permitido.\n";
             continue;
         }
         if (lido < minimo || lido > maximo) {
@@ -138,15 +137,10 @@ bool Interface::lerNomeItem(std::string& nome) {
         if (!std::getline(std::cin, nome)) {
             return false;
         }
-        if (nome.empty()) {
-            std::cout << "O nome nao pode ficar vazio.\n";
-            continue;
-        }
-        int caracteres = Calculadora::contarCaracteresSemEspaco(nome);
-        if (caracteres > 99) {
-            std::cout << "O nome do item pode ter no maximo 99 caracteres"
-                      << " sem contar espacos. Foram informados "
-                      << caracteres << ".\n";
+        if (!nomeValido(nome, 99, false)) {
+            std::cout << "Nome do item invalido. Use apenas letras (com"
+                      << " acentos) e espacos, com no maximo 99 caracteres"
+                      << " sem contar espacos.\n";
             continue;
         }
         return true;
@@ -406,16 +400,9 @@ bool Interface::gastarDinheiro(Personagem& personagem) {
         return false;
     }
 
-    bool sucesso = personagem.gastarDinheiro(valor);
-    std::cout << '\n';
-    if (!sucesso) {
-        std::cout << "Saldo insuficiente: o personagem possui "
-                  << personagem.getDinheiro() << " moedas e tentou gastar "
-                  << valor << ". A acao foi bloqueada.\n\n";
-        return true;
-    }
+    personagem.gastarDinheiro(valor);
 
-    std::cout << "O personagem gastou " << valor << " moedas. Agora possui "
+    std::cout << "\nO personagem gastou " << valor << " moedas. Agora possui "
               << personagem.getDinheiro() << " moedas.\n";
     if (personagem.getDinheiro() == 0) {
         std::cout << "Aviso: o saldo do personagem zerou.\n";
@@ -1184,99 +1171,103 @@ void Interface::executar() {
                 return;
             }
 
-            if (opcao == 1) {
-                mostrarStatus(personagem, inventario);
-            } else if (opcao == 2) {
-                limparDados(personagem, inventario);
-                std::cout << "\nO personagem foi dormir. Programa encerrado.\n";
-                return;
-            } else if (opcao == 3) {
-                if (!pegarItem(personagem, inventario, inventarioAberto)) {
-                    std::cout << "\nEntrada encerrada. Programa finalizado.\n";
+            try {
+                if (opcao == 1) {
+                    mostrarStatus(personagem, inventario);
+                } else if (opcao == 2) {
+                    limparDados(personagem, inventario);
+                    std::cout << "\nO personagem foi dormir. Programa encerrado.\n";
+                    return;
+                } else if (opcao == 3) {
+                    if (!pegarItem(personagem, inventario, inventarioAberto)) {
+                        std::cout << "\nEntrada encerrada. Programa finalizado.\n";
+                        return;
+                    }
+                } else if (opcao == 4) {
+                    alternarInventario(inventario, inventarioAberto);
+                } else if (opcao == 5) {
+                    if (!inventarioAberto) {
+                        std::cout << "\nAbra o inventario primeiro.\n";
+                    } else if (!selecionarAba(inventario, abaAtual)) {
+                        std::cout << "\nEntrada encerrada. Programa finalizado.\n";
+                        return;
+                    }
+                } else if (opcao == 6) {
+                    if (!inventarioAberto) {
+                        std::cout << "\nAbra o inventario primeiro.\n";
+                    } else if (!pesquisarItem(inventario, abaAtual)) {
+                        std::cout << "\nEntrada encerrada. Programa finalizado.\n";
+                        return;
+                    }
+                } else if (opcao == 7) {
+                    if (!inventarioAberto) {
+                        std::cout << "\nAbra o inventario primeiro.\n";
+                    } else if (!analisarItem(inventario, abaAtual)) {
+                        std::cout << "\nEntrada encerrada. Programa finalizado.\n";
+                        return;
+                    }
+                } else if (opcao == 8) {
+                    if (!ganharDinheiro(personagem)) {
+                        std::cout << "\nEntrada encerrada. Programa finalizado.\n";
+                        return;
+                    }
+                } else if (opcao == 9) {
+                    if (!gastarDinheiro(personagem)) {
+                        std::cout << "\nEntrada encerrada. Programa finalizado.\n";
+                        return;
+                    }
+                } else if (opcao == 10) {
+                    if (!inventarioAberto) {
+                        std::cout << "\nAbra o inventario primeiro.\n";
+                    } else if (!consumirItem(inventario, personagem, abaAtual)) {
+                        std::cout << "\nEntrada encerrada. Programa finalizado.\n";
+                        return;
+                    }
+                } else if (opcao == 11) {
+                    if (!inventarioAberto) {
+                        std::cout << "\nAbra o inventario primeiro.\n";
+                    } else if (!descartarItem(inventario, personagem, abaAtual)) {
+                        std::cout << "\nEntrada encerrada. Programa finalizado.\n";
+                        return;
+                    }
+                } else if (opcao == 12) {
+                    if (!inventarioAberto) {
+                        std::cout << "\nAbra o inventario primeiro.\n";
+                    } else if (!equiparItem(inventario, personagem, abaAtual)) {
+                        std::cout << "\nEntrada encerrada. Programa finalizado.\n";
+                        return;
+                    }
+                } else if (opcao == 13) {
+                    if (!inventarioAberto) {
+                        std::cout << "\nAbra o inventario primeiro.\n";
+                    } else if (!desequiparItem(inventario, personagem)) {
+                        std::cout << "\nEntrada encerrada. Programa finalizado.\n";
+                        return;
+                    }
+                } else {
+                    std::cout << "\nPersonagem teve sua vida zerada, agora ele esta"
+                              << " morto e seus dados serao descartados e o"
+                              << " inventario esvaziado...\n";
+                    limparDados(personagem, inventario);
+                    std::cout << "\nDados do personagem apagados.\n"
+                              << "Deseja criar outro personagem ou encerrar?\n"
+                              << "1 - Criar outro personagem\n"
+                              << "2 - Encerrar\n";
+                    int escolha;
+                    if (!lerInteiro("Opcao: ", 1, 2, escolha)) {
+                        std::cout << "\nEntrada encerrada. Programa finalizado.\n";
+                        return;
+                    }
+                    if (escolha == 1) {
+                        criarOutro = true;
+                        break;
+                    }
+                    std::cout << "\nEncerrando o gerenciamento da mochila."
+                              << " Programa finalizado.\n";
                     return;
                 }
-            } else if (opcao == 4) {
-                alternarInventario(inventario, inventarioAberto);
-            } else if (opcao == 5) {
-                if (!inventarioAberto) {
-                    std::cout << "\nAbra o inventario primeiro.\n";
-                } else if (!selecionarAba(inventario, abaAtual)) {
-                    std::cout << "\nEntrada encerrada. Programa finalizado.\n";
-                    return;
-                }
-            } else if (opcao == 6) {
-                if (!inventarioAberto) {
-                    std::cout << "\nAbra o inventario primeiro.\n";
-                } else if (!pesquisarItem(inventario, abaAtual)) {
-                    std::cout << "\nEntrada encerrada. Programa finalizado.\n";
-                    return;
-                }
-            } else if (opcao == 7) {
-                if (!inventarioAberto) {
-                    std::cout << "\nAbra o inventario primeiro.\n";
-                } else if (!analisarItem(inventario, abaAtual)) {
-                    std::cout << "\nEntrada encerrada. Programa finalizado.\n";
-                    return;
-                }
-            } else if (opcao == 8) {
-                if (!ganharDinheiro(personagem)) {
-                    std::cout << "\nEntrada encerrada. Programa finalizado.\n";
-                    return;
-                }
-            } else if (opcao == 9) {
-                if (!gastarDinheiro(personagem)) {
-                    std::cout << "\nEntrada encerrada. Programa finalizado.\n";
-                    return;
-                }
-            } else if (opcao == 10) {
-                if (!inventarioAberto) {
-                    std::cout << "\nAbra o inventario primeiro.\n";
-                } else if (!consumirItem(inventario, personagem, abaAtual)) {
-                    std::cout << "\nEntrada encerrada. Programa finalizado.\n";
-                    return;
-                }
-            } else if (opcao == 11) {
-                if (!inventarioAberto) {
-                    std::cout << "\nAbra o inventario primeiro.\n";
-                } else if (!descartarItem(inventario, personagem, abaAtual)) {
-                    std::cout << "\nEntrada encerrada. Programa finalizado.\n";
-                    return;
-                }
-            } else if (opcao == 12) {
-                if (!inventarioAberto) {
-                    std::cout << "\nAbra o inventario primeiro.\n";
-                } else if (!equiparItem(inventario, personagem, abaAtual)) {
-                    std::cout << "\nEntrada encerrada. Programa finalizado.\n";
-                    return;
-                }
-            } else if (opcao == 13) {
-                if (!inventarioAberto) {
-                    std::cout << "\nAbra o inventario primeiro.\n";
-                } else if (!desequiparItem(inventario, personagem)) {
-                    std::cout << "\nEntrada encerrada. Programa finalizado.\n";
-                    return;
-                }
-            } else {
-                std::cout << "\nPersonagem teve sua vida zerada, agora ele esta"
-                          << " morto e seus dados serao descartados e o"
-                          << " inventario esvaziado...\n";
-                limparDados(personagem, inventario);
-                std::cout << "\nDados do personagem apagados.\n"
-                          << "Deseja criar outro personagem ou encerrar?\n"
-                          << "1 - Criar outro personagem\n"
-                          << "2 - Encerrar\n";
-                int escolha;
-                if (!lerInteiro("Opcao: ", 1, 2, escolha)) {
-                    std::cout << "\nEntrada encerrada. Programa finalizado.\n";
-                    return;
-                }
-                if (escolha == 1) {
-                    criarOutro = true;
-                    break;
-                }
-                std::cout << "\nEncerrando o gerenciamento da mochila."
-                          << " Programa finalizado.\n";
-                return;
+            } catch (const std::exception& e) {
+                std::cout << "\nErro: " << e.what() << "\n\n";
             }
         }
     }

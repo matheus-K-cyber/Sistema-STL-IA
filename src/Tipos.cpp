@@ -70,6 +70,70 @@ std::string normalizarTexto(const std::string& texto) {
     return resultado;
 }
 
+bool nomeValido(const std::string& texto, int limite, bool contarEspacos) {
+    int total = 0;
+    int letras = 0;
+    std::string::size_type i = 0;
+    while (i < texto.size()) {
+        unsigned char atual = static_cast<unsigned char>(texto[i]);
+        if (atual < 0x80) {
+            if ((atual >= 'A' && atual <= 'Z')
+                || (atual >= 'a' && atual <= 'z')) {
+                ++letras;
+            } else if (atual != ' ') {
+                return false;
+            }
+            if (atual != ' ' || contarEspacos) {
+                ++total;
+            }
+            ++i;
+            continue;
+        }
+        if (atual == 0xC3 && i + 1 < texto.size()) {
+            unsigned char proximo = static_cast<unsigned char>(texto[i + 1]);
+            bool acentuada = false;
+            switch (proximo) {
+            case 0x80:
+            case 0x81:
+            case 0x82:
+            case 0x83:
+            case 0xA0:
+            case 0xA1:
+            case 0xA2:
+            case 0xA3:
+            case 0x87:
+            case 0xA7:
+            case 0x89:
+            case 0x8A:
+            case 0xA9:
+            case 0xAA:
+            case 0x8D:
+            case 0xAD:
+            case 0x93:
+            case 0x94:
+            case 0x95:
+            case 0xB3:
+            case 0xB4:
+            case 0xB5:
+            case 0x9A:
+            case 0xBA:
+                acentuada = true;
+                break;
+            default:
+                break;
+            }
+            if (acentuada) {
+                ++letras;
+                ++total;
+                i += 2;
+                continue;
+            }
+        }
+        return false;
+    }
+    return letras > 0 && total <= limite;
+}
+
 std::string nomeCategoria(Categoria categoria) {
     switch (categoria) {
     case CATEGORIA_MINERIOS:

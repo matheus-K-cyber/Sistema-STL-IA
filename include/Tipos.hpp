@@ -50,5 +50,6 @@ std::string nomeSubtipo(Subtipo subtipo);
 std::string nomeSlotEquipamento(SlotEquipamento slot);
 
 std::string normalizarTexto(const std::string& texto);
+bool nomeValido(const std::string& texto, int limite, bool contarEspacos);
 
 #endif
