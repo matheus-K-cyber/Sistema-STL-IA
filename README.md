@@ -72,8 +72,8 @@ Foi algo mais indireto onde, na primeira parte de PLANO.md ela não usou nenhum 
 diferente?):
 
 # Exceções
-- O que pedi à IA:
-- O que encontrei ao ler o código (onde lança, onde trata, o que o usuário vê):
+- O que pedi à IA: a implementação da etapa 11 que ficou responsável pelas exceções, complementando para que ela não mexesse em outros arquivos além do necessário. E as exceções vinheram antes de Arquivo para que o ambiente estivesse semi pronto para sua implementação.
+- O que encontrei ao ler o código (onde lança, onde trata, o que o usuário vê): os erros são lançados para quando é passado uma quantia de dinheiro, ou de itens para descarte, abaixo do limite, onde são tratados na interface com os catchs(além do lançamento que stoi faz internamente e também é tratado), assim o usuario vê apenas o aviso de que o valor passado é inválido e deve passar um valor dentro dos limites(estes sendo mostrados, e no caso de descarte mostra o limite fixo normal, mas há um aviso quando o descarte passa a quantidade presente no inventário). Para todos os casos, também há o cancelamento da ação e seguimento normal do código.
 
 # Revisão
 - O que a IA apontou, e os dois problemas que corrigi:
