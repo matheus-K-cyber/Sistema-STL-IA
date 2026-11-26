@@ -7,6 +7,7 @@
 #include <stdexcept>
 
 #include "Acoes.hpp"
+#include "Arquivo.hpp"
 #include "Calculadora.hpp"
 
 namespace {
@@ -1137,6 +1138,7 @@ void Interface::mostrarMenu(bool inventarioAberto, int abaAtual) const {
 }
 
 void Interface::executar() {
+    Arquivo arquivo;
     bool criarOutro = true;
     while (criarOutro) {
         criarOutro = false;
@@ -1175,6 +1177,8 @@ void Interface::executar() {
                 if (opcao == 1) {
                     mostrarStatus(personagem, inventario);
                 } else if (opcao == 2) {
+                    int id = arquivo.salvar(personagem, inventario);
+                    std::cout << "\nSave " << id << " criado.\n";
                     limparDados(personagem, inventario);
                     std::cout << "\nO personagem foi dormir. Programa encerrado.\n";
                     return;
@@ -1245,6 +1249,8 @@ void Interface::executar() {
                         return;
                     }
                 } else {
+                    int id = arquivo.salvar(personagem, inventario);
+                    std::cout << "\nSave " << id << " criado antes da morte.\n";
                     std::cout << "\nPersonagem teve sua vida zerada, agora ele esta"
                               << " morto e seus dados serao descartados e o"
                               << " inventario esvaziado...\n";

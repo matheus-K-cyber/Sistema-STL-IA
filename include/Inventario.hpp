@@ -31,8 +31,11 @@ public:
     explicit Inventario(int capacidadeComum);
 
     void configurar(int capacidadeComum);
+    void restaurarConfiguracao(int capacidadeComum, int sobressalentes,
+                               const std::map<Categoria, int>& capacidades);
     void limpar();
 
+    ItemStack* restaurarStack(const ItemStack& pilha, bool equipado);
     ResultadoAdicao adicionar(const Item& item, int quantidade, int pesoMaximo);
     int pesoTotal() const;
     int getCapacidadeComum() const;

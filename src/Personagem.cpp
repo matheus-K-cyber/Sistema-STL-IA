@@ -89,6 +89,21 @@ AlertaPeso Personagem::atualizarPeso(int pesoAtual) {
     return alerta;
 }
 
+void Personagem::restaurarDados(const std::string& nomePersonagem,
+                                int pesoMaximoPersonagem, int dinheiroRestaurado,
+                                int ultimoLimiarRestaurado) {
+    nome = nomePersonagem;
+    pesoMaximo = pesoMaximoPersonagem;
+    dinheiro = dinheiroRestaurado;
+    ultimoLimiar = ultimoLimiarRestaurado;
+}
+
+void Personagem::restaurarEquipado(SlotEquipamento slot, ItemStack* pilha) {
+    if (pilha != 0) {
+        equipados[slot] = pilha;
+    }
+}
+
 ItemStack* Personagem::getEquipado(SlotEquipamento slot) const {
     std::map<SlotEquipamento, ItemStack*>::const_iterator it =
         equipados.find(slot);

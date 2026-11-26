@@ -23,6 +23,10 @@ const Item& ItemStack::unidadeMaisRecente() const {
     return unidades.back();
 }
 
+const std::vector<Item>& ItemStack::getUnidades() const {
+    return unidades;
+}
+
 int ItemStack::limite() const {
     if (unidades.empty()) {
         return 0;

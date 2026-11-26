@@ -67,9 +67,9 @@ Foi algo mais indireto onde, na primeira parte de PLANO.md ela não usou nenhum 
 - O que ela respondeu: suas propostas foram claras e até apontaram uma abertura em relação a trava de nomeação(tanto nome do personagem como dos itens), porém os maiores problemas eram com relação a clareza das sugestões das ideas tanto para o descrição.md como plano.md, onde a principio tentou encaixar toda mudança em um unico plano.
 
 # Arquivo
-- O que pedi à IA:
+- O que pedi à IA: um arquivo que conseguisse acessar os dados fundamentais para salvamento(e que apenas ele pudesse acessar arquivos e mexer neles) e poder tanto ler o arquivo de salvamento como escrever no arquivo de salvamento, e que o mesmo pudesse repassar oque havia dentro do arquivo, além de verificar cada dado para garantir que o "save" é verdadeiro.
 - O que encontrei ao ler o código (ela fez o que eu pedi? algo veio
-diferente?):
+diferente?): Apesar dele ter feito oque pedi, ele usou ferramentas que eu não conhecia, mas, depois de pedir a explicação das que mais me deixaram em dúvida, dada a importancia dos metodos em que estavam(como: "c_str()", errno, ENOENT, "<cerrno>", std::ostringstream e std::ios::app), mas a explicação delas foi clara e entendi suas relevancias tanto para evitar que salvamentos sobrescrevam anteriores, como gerenciamento dos dados para repassar pro arquivo de save como lidar com situações de erro(onde até agiam em conjunto com throw), mas achei a escrita de alguns metodos(especialmente o responsavel por fazer a leitura e possibilitar pegar os dados salvos) confusas, mas o sistema só ficará completo na etapa 13(onde haverá possibilidade de carregar saves).
 
 # Exceções
 - O que pedi à IA: a implementação da etapa 11 que ficou responsável pelas exceções, complementando para que ela não mexesse em outros arquivos além do necessário. E as exceções vinheram antes de Arquivo para que o ambiente estivesse semi pronto para sua implementação.

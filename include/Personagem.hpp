@@ -31,6 +31,10 @@ public:
     void gastarDinheiro(int valor);
     AlertaPeso atualizarPeso(int pesoAtual);
 
+    void restaurarDados(const std::string& nome, int pesoMaximo, int dinheiro,
+                        int ultimoLimiar);
+    void restaurarEquipado(SlotEquipamento slot, ItemStack* pilha);
+
     ItemStack* getEquipado(SlotEquipamento slot) const;
     void trocarEquipado(SlotEquipamento slot, ItemStack* pilha);
     ItemStack* removerEquipado(SlotEquipamento slot);

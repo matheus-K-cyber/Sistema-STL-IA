@@ -13,6 +13,7 @@ public:
     int pesoTotal() const;
     const Item& identidade() const;
     const Item& unidadeMaisRecente() const;
+    const std::vector<Item>& getUnidades() const;
     int limite() const;
 
     bool aceita(const Item& item) const;

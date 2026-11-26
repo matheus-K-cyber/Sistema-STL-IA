@@ -36,12 +36,49 @@ void Inventario::configurar(int capacidadeComum) {
     }
 }
 
+void Inventario::restaurarConfiguracao(
+    int capacidadeComum, int sobressalentes,
+    const std::map<Categoria, int>& capacidades) {
+    this->capacidadeComum = capacidadeComum;
+    this->sobressalentes = sobressalentes;
+
+    abas.clear();
+    capacidadeAba.clear();
+    for (int i = 0; i < 6; ++i) {
+        Categoria categoria = static_cast<Categoria>(i);
+        abas[categoria] = std::vector<ItemStack*>();
+        std::map<Categoria, int>::const_iterator it =
+            capacidades.find(categoria);
+        if (it != capacidades.end()) {
+            capacidadeAba[categoria] = it->second;
+        } else {
+            capacidadeAba[categoria] = 0;
+        }
+    }
+}
+
 void Inventario::limpar() {
     abas.clear();
     capacidadeAba.clear();
     geral.clear();
     capacidadeComum = 0;
     sobressalentes = 0;
+}
+
+ItemStack* Inventario::restaurarStack(const ItemStack& pilha, bool equipado) {
+    if (pilha.quantidade() <= 0) {
+        return 0;
+    }
+
+    geral.push_back(pilha);
+    ItemStack* copia = &geral.back();
+    copia->setEquipado(equipado);
+
+    if (!equipado) {
+        Categoria categoria = copia->identidade().getCategoria();
+        abas[categoria].push_back(copia);
+    }
+    return copia;
 }
 
 ResultadoAdicao Inventario::adicionar(const Item& item, int quantidade,
