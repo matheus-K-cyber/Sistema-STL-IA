@@ -632,8 +632,6 @@ void Arquivo::carregar(int id, Personagem& personagem,
 
     personagem.limpar();
     inventario.limpar();
-    personagem.restaurarDados(dados.nome, dados.pesoMaximo, dados.dinheiro,
-                              dados.ultimoLimiar);
     inventario.restaurarConfiguracao(dados.capacidadeComum,
                                      dados.sobressalentes,
                                      dados.capacidades);
@@ -661,5 +659,7 @@ void Arquivo::carregar(int id, Personagem& personagem,
     for (int categoria = 0; categoria < 6; ++categoria) {
         inventario.ordenarAba(static_cast<Categoria>(categoria));
     }
+    personagem.restaurarDados(dados.nome, dados.pesoMaximo, dados.dinheiro,
+                              dados.ultimoLimiar);
     personagem.atualizarPeso(inventario.pesoTotal());
 }

@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 
+#include "Arquivo.hpp"
 #include "Inventario.hpp"
 #include "ItemStack.hpp"
 #include "Personagem.hpp"
@@ -62,6 +63,18 @@ private:
                        const Inventario& inventario) const;
     void mostrarAlertaPeso(const AlertaPeso& alerta) const;
     void limparDados(Personagem& personagem, Inventario& inventario) const;
+    void mostrarSaves(const std::vector<ResumoSave>& saves) const;
+    bool escolherSave(const std::vector<ResumoSave>& saves, int& id);
+    bool menuInicial(Arquivo& arquivo, Personagem& personagem,
+                     Inventario& inventario, bool& carregado);
+    bool menuCarregar(Arquivo& arquivo, Personagem& personagem,
+                      Inventario& inventario);
+    bool menuDormir(Arquivo& arquivo, Personagem& personagem,
+                    Inventario& inventario);
+    bool menuMorrer(Arquivo& arquivo, Personagem& personagem,
+                    Inventario& inventario, bool& criarOutro);
+    bool executarJogo(Arquivo& arquivo, Personagem& personagem,
+                      Inventario& inventario);
     void mostrarMenu(bool inventarioAberto, int abaAtual) const;
 };
 
