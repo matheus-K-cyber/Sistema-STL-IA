@@ -23,6 +23,33 @@ bool converterDecimal(const std::string& texto, double& valor) {
     return !(entrada >> resto);
 }
 
+int contarCaracteresDoTexto(const std::string& texto) {
+    int total = 0;
+    for (std::string::size_type i = 0; i < texto.size(); ++i) {
+        unsigned char atual = static_cast<unsigned char>(texto[i]);
+        if (atual == ' ' || (atual & 0xC0) == 0x80) {
+            continue;
+        }
+        ++total;
+    }
+    return total;
+}
+
+bool lerTextoPesquisa(const std::string& rotulo, std::string& texto) {
+    while (true) {
+        std::cout << rotulo;
+        if (!std::getline(std::cin, texto)) {
+            return false;
+        }
+        if (contarCaracteresDoTexto(texto) > 99) {
+            std::cout << "Texto muito longo: use no maximo 99 caracteres"
+                      << " sem contar espacos.\n";
+            continue;
+        }
+        return true;
+    }
+}
+
 std::string nomeAbaAtual(int abaAtual) {
     if (abaAtual == 0) {
         return "Geral";
@@ -641,8 +668,7 @@ void Interface::mostrarResultadosPesquisa(
 
 bool Interface::pesquisarItem(const Inventario& inventario, int abaAtual) {
     std::string texto;
-    std::cout << "Texto da pesquisa: ";
-    if (!std::getline(std::cin, texto)) {
+    if (!lerTextoPesquisa("Texto da pesquisa: ", texto)) {
         return false;
     }
     if (texto.empty()) {
@@ -671,8 +697,7 @@ bool Interface::pesquisarItem(const Inventario& inventario, int abaAtual) {
 
 bool Interface::analisarItem(const Inventario& inventario, int abaAtual) {
     std::string texto;
-    std::cout << "Nome do item para analisar: ";
-    if (!std::getline(std::cin, texto)) {
+    if (!lerTextoPesquisa("Nome do item para analisar: ", texto)) {
         return false;
     }
     if (texto.empty()) {
@@ -737,8 +762,7 @@ bool Interface::escolherPilha(const Inventario& inventario, int abaAtual,
     escolhida = 0;
 
     std::string texto;
-    std::cout << "Nome do item para " << acao << ": ";
-    if (!std::getline(std::cin, texto)) {
+    if (!lerTextoPesquisa("Nome do item para " + acao + ": ", texto)) {
         return false;
     }
     if (texto.empty()) {
