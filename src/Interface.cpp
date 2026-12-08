@@ -307,8 +307,13 @@ bool Interface::pegarItem(Personagem& personagem, Inventario& inventario,
                           bool& inventarioAberto) {
     if (Calculadora::limiarPeso(inventario.pesoTotal(),
                                 personagem.getPesoMaximo()) >= 100) {
-        std::cout << "\nCarga em 100%: o personagem esta cansado e nao pode"
-                  << " atacar, correr nem pegar itens.\n\n";
+        std::cout << "\nNao e possivel pegar o item: a carga esta em 100%";
+        if (!inventario.temEspacoComum()) {
+            std::cout << " e o inventario esta cheio";
+        }
+        std::cout << ".\n"
+                  << "Cansaco: o personagem nao pode atacar, correr nem pegar"
+                  << " itens.\n\n";
         return true;
     }
 
