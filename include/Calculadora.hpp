@@ -18,7 +18,6 @@ public:
     static int menorLimiarUltrapassado(int limiarAtual, int limiarAnterior);
     static int somarDinheiro(int dinheiroAtual, int valorRecebido, int& dinheiroFinal);
     static bool gastarDinheiro(int dinheiroAtual, int valorGasto, int& dinheiroFinal);
-    static int contarCaracteresSemEspaco(const std::string& texto);
 
 private:
     Calculadora();

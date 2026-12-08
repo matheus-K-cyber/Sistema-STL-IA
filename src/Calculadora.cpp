@@ -98,13 +98,3 @@ bool Calculadora::gastarDinheiro(int dinheiroAtual, int valorGasto, int& dinheir
     dinheiroFinal = dinheiroAtual - valorGasto;
     return true;
 }
-
-int Calculadora::contarCaracteresSemEspaco(const std::string& texto) {
-    int total = 0;
-    for (std::string::size_type i = 0; i < texto.size(); ++i) {
-        if (texto[i] != ' ') {
-            ++total;
-        }
-    }
-    return total;
-}
