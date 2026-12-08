@@ -41,7 +41,8 @@ int Personagem::getUltimoLimiar() const {
 
 int Personagem::ganharDinheiro(int valor) {
     if (valor <= 0) {
-        return 0;
+        throw std::invalid_argument(
+            "Valor invalido para ganhar: o valor deve ser maior que zero.");
     }
     int dinheiroFinal = dinheiro;
     int excedente = Calculadora::somarDinheiro(dinheiro, valor, dinheiroFinal);
