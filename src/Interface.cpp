@@ -891,20 +891,25 @@ bool Interface::descartarItem(Inventario& inventario, Personagem& personagem,
         return true;
     }
 
-    std::cout << "\nTipo de descarte:\n"
-              << "1 - Uma unidade\n"
-              << "2 - Todos\n"
-              << "3 - Quantidade escolhida\n";
-    int modo;
-    if (!lerInteiro("Opcao de descarte: ", 1, 3, modo)) {
-        return false;
-    }
-
     int quantidade = 1;
-    if (modo == 3) {
-        if (!lerInteiro("Quantidade a descartar (maior que zero): ", 1,
-                        1000000, quantidade)) {
+    bool descartarTodos = false;
+    if (pilha->quantidade() > 1) {
+        std::cout << "\nTipo de descarte:\n"
+                  << "1 - Uma unidade\n"
+                  << "2 - Todos\n"
+                  << "3 - Quantidade escolhida\n";
+        int modo;
+        if (!lerInteiro("Opcao de descarte: ", 1, 3, modo)) {
             return false;
+        }
+
+        if (modo == 2) {
+            descartarTodos = true;
+        } else if (modo == 3) {
+            if (!lerInteiro("Quantidade a descartar (maior que zero): ", 1,
+                            1000000, quantidade)) {
+                return false;
+            }
         }
     }
 
@@ -919,7 +924,7 @@ bool Interface::descartarItem(Inventario& inventario, Personagem& personagem,
 
     std::string nome = pilha->identidade().getNome();
     ResultadoAcao resultado;
-    if (modo == 2) {
+    if (descartarTodos) {
         resultado = Acoes::descartarTudo(inventario, personagem, pilha);
     } else {
         resultado = Acoes::descartar(inventario, personagem, pilha, quantidade);
