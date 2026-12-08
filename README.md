@@ -76,6 +76,21 @@ diferente?): Apesar dele ter feito oque pedi, ele usou ferramentas que eu não c
 - O que encontrei ao ler o código (onde lança, onde trata, o que o usuário vê): os erros são lançados para quando é passado uma quantia de dinheiro, ou de itens para descarte, abaixo do limite, onde são tratados na interface com os catchs(além do lançamento que stoi faz internamente e também é tratado), assim o usuario vê apenas o aviso de que o valor passado é inválido e deve passar um valor dentro dos limites(estes sendo mostrados, e no caso de descarte mostra o limite fixo normal, mas há um aviso quando o descarte passa a quantidade presente no inventário). Para todos os casos, também há o cancelamento da ação e seguimento normal do código.
 
 # Revisão
-- O que a IA apontou, e os dois problemas que corrigi:
+- O que a IA apontou, e os dois problemas que corrigi: acabei por escolher 5 problemas que ela apontou(e ela apontou 9) por
+achar eles realmente relevantes para o sistema: limitar os caracteres de "pesquisa, analise e seleção de item", descarte
+direto para itens com uma unidade(antes ainda mostrava as opções de descarte, mesmo que o descarte fosse para um unico
+item), o aviso de sobrecarga e inventario lotado ocorrerem simultaneamente(para que o usuario tenha noção de que não é
+apenas um ou outro), adição do throw para o cenario do usuario tentar "ganhar" valores de 0 para baixo(antes apenas dava uma
+saida silenciosa no sistema, e mesmo que a resposta do sistema seja a mesma, ao menos agora ele não ignora esse cenario), e
+por fim a remoção do metodo que lidava com espaços(ignorando eles), pois agora os espaços não precisam ser ignorados.
+
 - Um problema que a IA apontou e eu não corrigi, e por quê (ou, se ela só
-acertou, uma coisa que ela errou):
+acertou, uma coisa que ela errou): um "problema" que envolvia a analise de se dois itens são iguais ou não, pois o metodo
+dava um erro, porem é um cenario extremamente especifico onde dois item tem o exato mesmo nome, mas um é meramente um
+"unico" e o outro é um capacete, então acabei por recusar devido a ser algo não muito natural de alguém fazer, e meio sem
+sentido. Além desse, recusei um que abordou um cenario onde o id dos saves chega no numero maxi suportado por "int", mas o
+sistema é quem numera isso naturalmente, ou seja: o usuario não tem como ter o save 1 e save 2147483647(a não ser que mexa
+diretamente no arquivos de saves). Neguei um que questiona a negação de dois blocos de saves iguais(motivo explicado antes
+no cenario de um id ir ao limite). O ultimo eu neguei por envolver o rollback da troca de equipamentos, onde acredito que
+ela apenas errou no apontamento(afirmou que o retorno de inventario.adicionarNaAba era ignorado), pois analisei e tudo
+parecia em ordem, já que a maior parte dos valores eram passados/salvos por meio de ponteiros.
